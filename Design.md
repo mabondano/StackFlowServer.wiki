@@ -1,5 +1,9 @@
 Welcome to the StackFlowServer wiki!
 
+A) PlainText Basic Design
+
+```plaintext
+
 +-------------------+
 |      Client       |
 +--------+----------+
@@ -51,12 +55,13 @@ Welcome to the StackFlowServer wiki!
 +--------------+
 | Archiving DB | ← PostgreSQL, MongoDB, etc.
 +--------------+
-
+```
 
 PlainText Diagram
 
 B) Plaintext (ASCII-art simplificado)
 
+```plaintext
 +----------------+
 |   RPNStack     |
 +----------------+
@@ -108,9 +113,10 @@ B) Plaintext (ASCII-art simplificado)
 | +run()                     |
 | +compare(other: Scenario)  |
 +----------------------------+
+```
 
-B) Plaintext (ASCII-art simplificado)
-
+C) Plaintext (ASCII-art simplificado)
+```plaintext
 +---------------------+
 |     APILayer        |
 |  +exposeREST()      |
@@ -139,7 +145,8 @@ B) Plaintext (ASCII-art simplificado)
                                    | <<library>>  |
                                    +--------------+
 
-
+```
+**Packages**
 
 | **Package**                                      | **Implemented** | **Tested** |
 |--------------------------------------------------|-----------------|------------|
