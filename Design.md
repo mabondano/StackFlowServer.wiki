@@ -1,5 +1,146 @@
 Welcome to the StackFlowServer wiki!
 
++-------------------+
+|      Client       |
++--------+----------+
+         |
+         v
++--------+----------+
+|     API Layer     |  ← REST/gRPC endpoint
++--------+----------+
+         |
+         v
++--------+----------+
+|   Orchestrator    |  ← Decide qué tipo de job es
++--------+----------+
+         |
+   +-----+------+------------------------------+
+   |            |                              |
+   v            v                              v
++----------+  +----------------+     +--------------------+
+| Kafka 📨  |  | RabbitMQ 📬    |     | Monitoring UI 📊   |
+| (Batch)  |  | (Stream/UI)    |     | (Grafana/Prometheus)|
++----+-----+  +--------+-------+     +---------------------+
+     |                 |        
+     v                 v        
++----+-----+     +-----+-----+
+| Batch     |     | Stream   |   ← Microservicios desacoplados
+| Processor |     | Processor|
++----+-----+     +-----+-----+
+     |                 |
+     v                 v
++----+-----------------+----+
+|         Worker            |  ← Ejecuta tareas y usa stack
++----+-----------------+----+
+     |                 |
+     |   Ejecuta RPN   |
+     v                 v
++---------------------------+
+|         RPNStack          |  ← push, pop, apply
++-------------+-------------+
+              |
+   +----------+----------+
+   |                     |
+   v                     v
++-------------+   +---------------+
+|  MerLabCore  |   |   ML Core     | ← Servicios externos
+| (Stats, NN)  |   | (PyTorch/TF)  |
++-------------+   +---------------+
+       |
+       v
++--------------+
+| Archiving DB | ← PostgreSQL, MongoDB, etc.
++--------------+
+
+
+PlainText Diagram
+
+B) Plaintext (ASCII-art simplificado)
+
++----------------+
+|   RPNStack     |
++----------------+
+| +push()        |
+| +pop()         |
+| +peek()        |
+| +apply()       |
+| +serialize()   |
+| +deserialize() |
++----------------+
+        |
+        | contains
+        |
+      * v
++-------------------+
+|  StackElement     |
++-------------------+
+| +id: String       |
+| +type: String     |
+| +value: Object    |
++-------------------+
+
+        |
+        | uses
+        |
+      * v
++-------------------+
+|   Operation       |
++-------------------+
+| +apply(stack)     |
+| +validate(stack)  |
++-------------------+
+
+        |
+        | snapshot
+        |
+      1 v
++----------------------------+
+|        Scenario            |
++----------------------------+
+| +id: String                |
+| +name: String              |
+| +stackSnapshot: RPNStack   |
+| +parameters: Map           |
+| +results: Map              |
+| +timestamp: Date           |
+| +save()                    |
+| +load()                    |
+| +run()                     |
+| +compare(other: Scenario)  |
++----------------------------+
+
+B) Plaintext (ASCII-art simplificado)
+
++---------------------+
+|     APILayer        |
+|  +exposeREST()      |
+|  +runScript()       |
++----------+----------+
+           |
+           v
++---------------------+
+|   Orchestrator      |
+| +scheduleJob()      |
+| +triggerEvent()     |
+| +runBatch()         |
++--+---+---+---+---+--+
+   |   |   |   |   |
+   v   v   v   v   v
++-----+  +--------+  +------------+  +----------+  +--------------+
+|Plugin|  |Monitor|  |DBAdapter |  |MLCore   |  |ScenarioManager|
+|Manager| |+log() |  |+getConn()|  |<<mod>>  |  |+saveScenario()|
+|+load  | |+report|  |+close()  |  |        |  |+loadScenario() |
+|+unload| |+metrics| |         |  |        |  |+runScenario()  |
++-------+ +--------+ +---------+  +--------+  +---------------+
+                                           |
+                                           v
+                                   +--------------+
+                                   | MerLabCore   |
+                                   | <<library>>  |
+                                   +--------------+
+
+
+
 | **Package**                                      | **Implemented** | **Tested** |
 |--------------------------------------------------|-----------------|------------|
 | com.merlab.stackflow                             |                 |            |
